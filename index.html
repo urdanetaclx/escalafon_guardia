@@ -584,7 +584,7 @@
       </div>
       <div class="form-group">
         <label>Observación / Año Disfrute</label>
-        <input type="text" id="vacNote" placeholder="Ej: Programación Vacaciones PDVSA" />
+        <input type="text" id="vacNote" placeholder="Ej: Programación Vacaciones" />
       </div>
       <button class="btn-primary-full" onclick="saveVacation()">🏖️ Guardar Vacaciones</button>
     </div>
@@ -672,7 +672,7 @@
         <button class="close-btn" onclick="closeModal('exportModal')">✕</button>
       </div>
       <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
-        Incluye el escalafón de los 33 trabajadores, vacaciones y todas las ausencias/permisos registrados.
+        Incluye el escalafón de los 33 trabajadores, vacaciones extraídas y todas las ausencias/permisos registrados.
       </p>
       <button class="btn-primary-full" style="margin-bottom:8px;" onclick="downloadJSON()">💾 Descargar Respaldo Completo (JSON)</button>
       <button class="btn-sm" style="width:100%; padding:11px;" onclick="downloadCSV()">📊 Descargar Excel (CSV con Sección de Ausencias)</button>
@@ -681,39 +681,39 @@
 
   <script>
     const INITIAL_WORKERS = [
-      { id: 1, nombre: "Argenis Malavé", cedula: "11.946.913", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 2, nombre: "Eudis Carrasco", cedula: "11.948.188", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 3, nombre: "Alí Nieves", cedula: "12.943.433", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
-      { id: 4, nombre: "Alí Hernández", cedula: "10.209.858", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Año disfrute 2027", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 1, nombre: "Argenis Malavé", cedula: "11.946.913", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-03-15", vacFin: "2027-04-18", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 2, nombre: "Eudis Carrasco", cedula: "11.948.188", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-06-21", vacFin: "2027-07-25", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 3, nombre: "Alí Nieves", cedula: "12.943.433", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-03-15", vacFin: "2027-04-18", vacNota: "Vacaciones programadas", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 4, nombre: "Alí Hernández", cedula: "10.209.858", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
       { id: 5, nombre: "Freddy García", cedula: "17.333.511", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
       { id: 6, nombre: "Jairo Valero", cedula: "13.976.959", descanso: "martes y miércoles", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
-      { id: 7, nombre: "Héctor Fernández", cedula: "14.181.314", descanso: "jueves y viernes", cargo: "CHOFER", estado: "", vacInicio: "2027-06-29", vacFin: "2027-08-02", vacNota: "Año disfrute 2027", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 8, nombre: "Héctor Pérez", cedula: "15.779.289", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-02-01", vacFin: "2027-03-07", vacNota: "33 días • Año disfrute 2027", seq: "L M M M M M L D D D D D D D C L N N N N N C L M M M M M C L" },
-      { id: 9, nombre: "Adalberto Bracho", cedula: "12.844.762", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 10, nombre: "Daniel Medina", cedula: "10.420.824", descanso: "sábado y domingo", cargo: "CHOFER TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 11, nombre: "Ángel Chirinos", cedula: "13.363.236", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 7, nombre: "Héctor Fernández", cedula: "14.181.314", descanso: "jueves y viernes", cargo: "CHOFER", estado: "", vacInicio: "2027-06-29", vacFin: "2027-08-02", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 8, nombre: "Héctor Pérez", cedula: "15.779.289", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-02-01", vacFin: "2027-03-07", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D D C L N N N N N C L M M M M M C L" },
+      { id: 9, nombre: "Adalberto Bracho", cedula: "12.844.762", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-04-19", vacFin: "2027-05-23", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 10, nombre: "Daniel Medina", cedula: "10.420.824", descanso: "sábado y domingo", cargo: "CHOFER TON", estado: "", vacInicio: "2027-04-19", vacFin: "2027-05-23", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 11, nombre: "Ángel Chirinos", cedula: "13.363.236", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-06-14", vacFin: "2027-07-18", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
       { id: 12, nombre: "José Sáenz", cedula: "14.181.309", descanso: "martes y miércoles", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M L D D D D D D D C L N N N N N N C L M M M M M C L L" },
-      { id: 13, nombre: "Francisco Guilarte", cedula: "11.251.805", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 13, nombre: "Francisco Guilarte", cedula: "11.251.805", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "2027-04-05", vacFin: "2027-05-09", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
       { id: 14, nombre: "Wirlden Caridad", cedula: "13.130.508", descanso: "martes y miércoles", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
-      { id: 15, nombre: "Rafael Jiménez", cedula: "15.974.146", descanso: "sábado y domingo", cargo: "OBRERO", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Año disfrute 2027", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 16, nombre: "Juan Castellano", cedula: "12.412.734", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Año disfrute 2027", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 17, nombre: "Timaure Valero", cedula: "12.327.924", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
-      { id: 18, nombre: "Narkis Matos", cedula: "13.659.400", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "2027-06-21", vacFin: "2027-07-25", vacNota: "Año disfrute 2027", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
-      { id: 19, nombre: "Andry García", cedula: "16.302.201", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "2027-07-26", vacFin: "2027-08-29", vacNota: "Año disfrute 2027", seq: "D D C L M M M M M C L D D D D D C L M M M M M C L D D D D D C" },
-      { id: 20, nombre: "Alexander Faría", cedula: "11.947.143", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "2027-07-26", vacFin: "2027-08-29", vacNota: "Año disfrute 2027", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
-      { id: 21, nombre: "Jean González", cedula: "15.021.652", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 22, nombre: "Francisco Villalobos", cedula: "11.948.741", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-07-06", vacFin: "2027-11-07", vacNota: "33 días • Año disfrute 2027", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
-      { id: 23, nombre: "Bayurel Noendrys", cedula: "15.674.441", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 24, nombre: "Rafael Gutiérrez", cedula: "11.947.152", descanso: "sábado y domingo", cargo: "CHOFER 30T", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Año disfrute 2027", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 25, nombre: "Henry Carrasco", cedula: "13.129.095", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Año disfrute 2027", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
-      { id: 26, nombre: "Wilfredo Lugo", cedula: "12.843.587", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-05-25", vacFin: "2027-06-28", vacNota: "Año disfrute 2027", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
-      { id: 27, nombre: "Hernán Acosta", cedula: "14.847.367", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 15, nombre: "Rafael Jiménez", cedula: "15.974.146", descanso: "sábado y domingo", cargo: "OBRERO", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 16, nombre: "Juan Castellano", cedula: "12.412.734", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 17, nombre: "Timaure Valero", cedula: "12.327.924", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "2027-05-25", vacFin: "2027-06-28", vacNota: "Vacaciones programadas (Alberto/Timaure Valero)", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 18, nombre: "Narkis Matos", cedula: "13.659.400", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "2027-06-21", vacFin: "2027-07-25", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 19, nombre: "Andry García", cedula: "16.302.201", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "2027-07-26", vacFin: "2027-08-29", vacNota: "Vacaciones programadas", seq: "D D C L M M M M M C L D D D D D C L M M M M M C L D D D D D C" },
+      { id: 20, nombre: "Alexander Faría", cedula: "11.947.143", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "2027-07-26", vacFin: "2027-08-29", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 21, nombre: "Jean González", cedula: "15.021.652", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-04-05", vacFin: "2027-05-09", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 22, nombre: "Francisco Villalobos", cedula: "11.948.741", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "2027-07-06", vacFin: "2027-11-07", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 23, nombre: "Bayurel Noendrys", cedula: "15.674.441", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2026-12-21", vacFin: "2027-01-27", vacNota: "Disfrute inicia 21/12/2026", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 24, nombre: "Rafael Gutiérrez", cedula: "11.947.152", descanso: "sábado y domingo", cargo: "CHOFER 30T", estado: "", vacInicio: "2027-12-06", vacFin: "2028-01-09", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 25, nombre: "Henry Carrasco", cedula: "13.129.095", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 26, nombre: "Wilfredo Lugo", cedula: "12.843.587", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-05-25", vacFin: "2027-06-28", vacNota: "Vacaciones programadas", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 27, nombre: "Hernán Acosta", cedula: "14.847.367", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "2027-03-15", vacFin: "2027-04-18", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
       { id: 28, nombre: "Cirilo Nieves", cedula: "15.320.402", descanso: "N/A", cargo: "PERSONAL", estado: "Permiso Judicial", vacInicio: "", vacFin: "", vacNota: "", seq: "P P P P P P P P P P P P P P P P P P P P P P P P P P P P P P P" },
-      { id: 29, nombre: "Douglas Santos", cedula: "10.312.037", descanso: "miércoles y jueves", cargo: "CHOFER", estado: "", vacInicio: "2027-06-21", vacFin: "2027-07-25", vacNota: "Año disfrute 2027", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
-      { id: 30, nombre: "Ezequiel Laguna", cedula: "6.535.214", descanso: "lunes y martes", cargo: "PERSONAL", estado: "", vacInicio: "2027-01-11", vacFin: "2027-02-14", vacNota: "Año disfrute 2027", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
-      { id: 31, nombre: "Jose Franco", cedula: "10.189.129", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Año disfrute 2027", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
-      { id: 32, nombre: "Javier Quijada", cedula: "13.361.322", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "2027-06-14", vacFin: "2027-07-18", vacNota: "Año disfrute 2027", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
-      { id: 33, nombre: "Martin Almao", cedula: "18.260.617", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" }
+      { id: 29, nombre: "Douglas Santos", cedula: "10.312.037", descanso: "miércoles y jueves", cargo: "CHOFER", estado: "", vacInicio: "2027-06-21", vacFin: "2027-07-25", vacNota: "Vacaciones programadas", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 30, nombre: "Ezequiel Laguna", cedula: "6.535.214", descanso: "lunes y martes", cargo: "PERSONAL", estado: "", vacInicio: "2027-01-11", vacFin: "2027-02-14", vacNota: "Vacaciones programadas", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 31, nombre: "Jose Franco", cedula: "10.189.129", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "2027-08-02", vacFin: "2027-09-05", vacNota: "Vacaciones programadas", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 32, nombre: "Javier Quijada", cedula: "13.361.322", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "2027-06-14", vacFin: "2027-07-18", vacNota: "Vacaciones programadas", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 33, nombre: "Martin Almao", cedula: "18.260.617", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "2027-04-19", vacFin: "2027-05-23", vacNota: "Vacaciones programadas", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" }
     ];
 
     const WEEKS = [
@@ -728,7 +728,7 @@
     let workers = [];
     let absences = [];
     let isAdmin = false;
-    let adminPin = localStorage.getItem("escalafon_pin_v3") || "1234";
+    let adminPin = localStorage.getItem("escalafon_pin_v4") || "1234";
     let currentWeekIndex = 1;
     let currentFilter = "ALL";
     let editingDayContext = null;
@@ -742,8 +742,8 @@
     }
 
     function init() {
-      const savedWorkers = localStorage.getItem("escalafon_workers_v3");
-      const savedAbsences = localStorage.getItem("escalafon_absences_v3");
+      const savedWorkers = localStorage.getItem("escalafon_workers_v4");
+      const savedAbsences = localStorage.getItem("escalafon_absences_v4");
 
       workers = savedWorkers ? JSON.parse(savedWorkers) : INITIAL_WORKERS.map(w => ({ ...w, days: parseSeq(w.seq) }));
       absences = savedAbsences ? JSON.parse(savedAbsences) : [];
@@ -771,8 +771,8 @@
     }
 
     function saveData() {
-      localStorage.setItem("escalafon_workers_v3", JSON.stringify(workers));
-      localStorage.setItem("escalafon_absences_v3", JSON.stringify(absences));
+      localStorage.setItem("escalafon_workers_v4", JSON.stringify(workers));
+      localStorage.setItem("escalafon_absences_v4", JSON.stringify(absences));
     }
 
     function openPinModal() {
@@ -798,7 +798,7 @@
       const np = document.getElementById("newPinInput").value.trim();
       if (np.length < 4) return alert("El PIN debe tener al menos 4 dígitos.");
       adminPin = np;
-      localStorage.setItem("escalafon_pin_v3", adminPin);
+      localStorage.setItem("escalafon_pin_v4", adminPin);
       closeModal("pinModal");
       showToast("PIN actualizado");
     }
@@ -1183,7 +1183,6 @@
         ].join(";"));
       });
 
-      // Sección anexada de Ausencias y Permisos para extracción automática
       rows.push("");
       rows.push(["AUSENCIAS_Y_PERMISOS", "WorkerId", "Trabajador", "Cedula", "Cargo", "Tipo", "Desde", "Hasta", "ReportadoPor", "Observacion"].join(";"));
       absences.forEach(a => {
@@ -1226,7 +1225,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Dispara directamente el selector de archivos del teléfono
     function triggerAutoImportPicker() {
       if (!isAdmin) return;
       const input = document.getElementById("autoImportFileInput");
@@ -1234,7 +1232,6 @@
       input.click();
     }
 
-    // Extrae e importa automáticamente al seleccionar el archivo
     function handleAutoImport(inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
