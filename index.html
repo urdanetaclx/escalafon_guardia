@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escalafón de Guardia - Diciembre 2026</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --header: #1e293b;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --indigo: #4f46e5;
+      --sky: #0284c7;
+      --slate: #64748b;
+      --red: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--header);
+      color: #fff;
+      padding: 14px 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+    .role-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .role-capataz { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+    .role-admin { background: #facc15; color: #0f172a; }
+
+    /* Filter Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      border: 1px solid #475569;
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: #fff;
+      color: var(--header);
+      border-color: #fff;
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Admin Action Bar */
+    .admin-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .btn-action {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .btn-add { background: var(--green); }
+    .btn-imp { background: var(--blue); }
+    .btn-exp { background: var(--primary); }
+
+    /* Search & Week Navigator */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .week-nav button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      width: 34px;
+      height: 32px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .week-nav select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+    }
+
+    /* Worker Card */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .worker-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .worker-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .badge-cargo {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Status Banners (Vacaciones / Permiso Judicial) */
+    .status-banner {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .banner-vac { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .banner-jud { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .banner-aus { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+
+    /* 7-Day Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+    .day-cell {
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .day-cell.editable { cursor: pointer; }
+    .day-cell.editable:active { transform: scale(0.95); }
+    .day-cell.today { outline: 2px solid #0f172a; outline-offset: 1px; }
+    .day-lbl { font-size: 0.62rem; font-weight: 700; opacity: 0.85; display: block; }
+    .day-num { font-size: 0.64rem; opacity: 0.75; display: block; margin-bottom: 2px; }
+    .day-code { font-size: 0.84rem; font-weight: 800; display: block; }
+
+    /* Shift Colors */
+    .sh-D { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sh-M { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .sh-N { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .sh-L { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .sh-C { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .sh-V { background: #cffafe; color: #0e7490; border-color: #a5f3fc; }
+    .sh-A { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .sh-EMPTY { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; }
+
+    /* Card Actions */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .btn-sm.warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .btn-sm.info { background: #f0f9ff; border-color: #bae6fd; color: #0369a1; }
+    .btn-sm.danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0;
+      z-index: 40;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 1.1rem; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.02rem; }
+    .close-btn {
+      border: none;
+      background: #f1f5f9;
+      border-radius: 50%;
+      width: 30px; height: 30px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .btn-primary-full {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-wa {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.7rem;
+      margin-bottom: 10px;
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .legend span { font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+    .hidden { display: none !important; }
+
+    /* Sub-views (Ausencias / Vacaciones) */
+    .log-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="title-group">
+        <h1>Escalafón de Guardia</h1>
+        <p id="headerWeekLabel">Semana en curso • Dic 2026</p>
+      </div>
+      <button id="roleToggleBtn" class="role-btn role-capataz" onclick="openPinModal()">
+        🔒 Modo Capataz
+      </button>
+    </div>
+
+    <div class="pills" id="filterPills">
+      <button class="pill active" data-filter="ALL" onclick="setFilter('ALL')">Todos (33)</button>
+      <button class="pill" data-filter="D" onclick="setFilter('D')">Diurna (D)</button>
+      <button class="pill" data-filter="M" onclick="setFilter('M')">Mixta (M)</button>
+      <button class="pill" data-filter="N" onclick="setFilter('N')">Nocturna (N)</button>
+      <button class="pill" data-filter="L" onclick="setFilter('L')">Descanso (L/C)</button>
+      <button class="pill" data-filter="INC" onclick="setFilter('INC')">Ausencias / Vac.</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ADMIN ONLY ACTION BAR -->
+    <div id="adminBar" class="admin-bar hidden">
+      <button class="btn-action btn-add" onclick="openWorkerModal()">➕ Agregar</button>
+      <button class="btn-action btn-imp" onclick="openImportModal()">📥 Importar</button>
+      <button class="btn-action btn-exp" onclick="openExportModal()">📤 Descargar</button>
+    </div>
+
+    <!-- VIEW 1: ESCALAFÓN SEMANAL -->
+    <section id="viewEscalafon">
+      <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Buscar por nombre, cédula o cargo..." oninput="render()" />
+        <div class="week-nav">
+          <button onclick="changeWeek(-1)">◀</button>
+          <select id="weekSelect" onchange="selectWeek(this.value)"></select>
+          <button onclick="changeWeek(1)">▶</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="sh-D">D: Diurna</span>
+        <span class="sh-M">M: Mixta</span>
+        <span class="sh-N">N: Nocturna</span>
+        <span class="sh-L">L: Libre/Descanso</span>
+        <span class="sh-C">C: Compensatorio</span>
+        <span class="sh-V">V: Vacaciones</span>
+        <span class="sh-A">A/P: Ausencia/Permiso</span>
+      </div>
+
+      <div id="workerList"></div>
+    </section>
+
+    <!-- VIEW 2: AUSENCIAS Y PERMISOS -->
+    <section id="viewAusencias" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:0.98rem;">Registro de Ausencias y Permisos</h3>
+        <button class="btn-sm warn" style="flex:0 0 auto;" onclick="openAbsenceModal()">➕ Reportar</button>
+      </div>
+      <div id="absenceList"></div>
+    </section>
+
+    <!-- VIEW 3: VACACIONES -->
+    <section id="viewVacaciones" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:0.98rem;">Control de Vacaciones</h3>
+        <button id="btnAddVacTop" class="btn-sm info hidden" style="flex:0 0 auto;" onclick="openVacationModal()">➕ Asignar Vacaciones</button>
+      </div>
+      <div id="vacationList"></div>
+    </section>
+
+    <!-- VIEW 4: AJUSTES Y RESPALDO -->
+    <section id="viewAjustes" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:0.95rem;">Control de Acceso</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">
+          El <strong>Modo Capataz</strong> permite visualizar todo el escalafón y reportar ausencias o permisos. El <strong>Modo Administrador</strong> desbloquea la edición total de turnos, personal, vacaciones, importación y descarga.
+        </p>
+        <button class="btn-primary-full" onclick="openPinModal()">🔑 Cambiar Rol / Configurar PIN Admin</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:0.95rem;">Sincronización y Archivos</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">
+          Descarga la base de datos actualizada en Excel (CSV) o JSON para compartirla con los capataces o respaldarla en tu teléfono.
+        </p>
+        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadCSV()">📊 Descargar Excel (CSV)</button>
+        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadJSON()">💾 Descargar Respaldo Completo (JSON)</button>
+        <button id="btnResetDB" class="btn-sm danger hidden" style="width:100%;" onclick="resetDatabase()">⚠️ Restaurar Base Original de Diciembre</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-escalafon" onclick="switchTab('escalafon')">
+      <span class="nav-icon">📋</span>
+      <span>Escalafón</span>
+    </button>
+    <button class="nav-item" id="nav-ausencias" onclick="switchTab('ausencias')">
+      <span class="nav-icon">⚠️</span>
+      <span>Ausencias</span>
+    </button>
+    <button class="nav-item" id="nav-vacaciones" onclick="switchTab('vacaciones')">
+      <span class="nav-icon">🏖️</span>
+      <span>Vacaciones</span>
+    </button>
+    <button class="nav-item" id="nav-ajustes" onclick="switchTab('ajustes')">
+      <span class="nav-icon">⚙️</span>
+      <span>Ajustes/PIN</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: PIN / ROL -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Acceso de Administrador</h2>
+        <button class="close-btn" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <div id="pinLoginBox">
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+          Ingresa el PIN de Administrador (por defecto: <strong>1234</strong>) para habilitar la edición total en este teléfono.
+        </p>
+        <div class="form-group">
+          <label>PIN de Administrador</label>
+          <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" />
+        </div>
+        <button class="btn-primary-full" onclick="verifyPin()">🔓 Activar Modo Administrador</button>
+      </div>
+      <div id="pinAdminBox" class="hidden">
+        <p style="font-size:0.82rem; color:var(--green); font-weight:700; margin-top:0;">
+          ✅ Estás en Modo Administrador (Edición Total Activa)
+        </p>
+        <div class="form-group">
+          <label>Cambiar PIN de Administrador (Opcional)</label>
+          <input type="text" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="Nuevo PIN numérico" />
+        </div>
+        <button class="btn-sm" style="width:100%; margin-bottom:8px;" onclick="updateAdminPin()">💾 Guardar Nuevo PIN</button>
+        <button class="btn-sm danger" style="width:100%;" onclick="lockToCapataz()">🔒 Bloquear a Modo Capataz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REPORTAR AUSENCIA / PERMISO (CAPATACES Y ADMIN) -->
+  <div class="modal-backdrop" id="absenceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Reportar Ausencia o Permiso</h2>
+        <button class="close-btn" onclick="closeModal('absenceModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Trabajador</label>
+        <select id="absWorkerSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>Tipo de Novedad</label>
+        <select id="absType">
+          <option value="Ausencia Justificada">Ausencia Justificada</option>
+          <option value="Ausencia Injustificada">Ausencia Injustificada</option>
+          <option value="Permiso Médico / Reposo">Permiso Médico / Reposo</option>
+          <option value="Permiso Personal">Permiso Personal</option>
+          <option value="Permiso Judicial">Permiso Judicial</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Desde (Fecha)</label>
+          <input type="date" id="absFrom" value="2026-12-11" />
+        </div>
+        <div class="form-group">
+          <label>Hasta (Fecha)</label>
+          <input type="date" id="absTo" value="2026-12-11" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reportado por (Capataz / Supervisor)</label>
+        <input type="text" id="absReporter" placeholder="Ej: Argenis Malavé" />
+      </div>
+      <div class="form-group">
+        <label>Observación / Motivo</label>
+        <textarea id="absNote" rows="2" placeholder="Detalle breve de la ausencia o permiso..."></textarea>
+      </div>
+      <button class="btn-primary-full" onclick="saveAbsence(false)">✅ Guardar en este Teléfono</button>
+      <button class="btn-wa" onclick="saveAbsence(true)">📲 Guardar y Enviar Reporte por WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ASIGNAR VACACIONES (SOLO ADMIN) -->
+  <div class="modal-backdrop" id="vacationModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Asignar Fecha de Vacaciones</h2>
+        <button class="close-btn" onclick="closeModal('vacationModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Trabajador</label>
+        <select id="vacWorkerSelect"></select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Fecha Inicio</label>
+          <input type="date" id="vacStart" value="2026-12-14" />
+        </div>
+        <div class="form-group">
+          <label>Fecha Culminación</label>
+          <input type="date" id="vacEnd" value="2026-12-31" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observación</label>
+        <input type="text" id="vacNote" placeholder="Ej: Vacaciones anuales período 2026" />
+      </div>
+      <button class="btn-primary-full" onclick="saveVacation()">🏖️ Guardar Vacaciones</button>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR / EDITAR TRABAJADOR (SOLO ADMIN) -->
+  <div class="modal-backdrop" id="workerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="workerModalTitle">Agregar Trabajador</h2>
+        <button class="close-btn" onclick="closeModal('workerModal')">✕</button>
+      </div>
+      <input type="hidden" id="editWorkerId" />
+      <div class="form-group">
+        <label>Nombre y Apellido</label>
+        <input type="text" id="wNombre" placeholder="Ej: Pedro Pérez" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="form-group">
+          <label>Cédula</label>
+          <input type="text" id="wCedula" placeholder="Ej: 12.345.678" />
+        </div>
+        <div class="form-group">
+          <label>Cargo</label>
+          <input type="text" id="wCargo" placeholder="Ej: CHOFER 30 TON" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Días de Descanso Fijos</label>
+        <input type="text" id="wDescanso" placeholder="Ej: sábado y domingo" />
+      </div>
+      <div class="form-group">
+        <label>Estado Especial (Opcional)</label>
+        <select id="wEstado">
+          <option value="">Activo Normal</option>
+          <option value="Permiso Judicial">Permiso Judicial</option>
+          <option value="Reposo Médico">Reposo Médico</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Secuencia Diciembre (31 códigos separados por espacio: D, M, N, L, C)</label>
+        <textarea id="wGuardias" rows="3" placeholder="D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C"></textarea>
+      </div>
+      <button class="btn-primary-full" onclick="saveWorker()">💾 Guardar Trabajador</button>
+      <button id="btnDeleteWorker" class="btn-sm danger hidden" style="width:100%; margin-top:8px;" onclick="deleteWorker()">🗑️ Eliminar Trabajador</button>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR DÍA ESPECÍFICO (SOLO ADMIN) -->
+  <div class="modal-backdrop" id="dayEditModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="dayEditTitle">Modificar Guardia del Día</h2>
+        <button class="close-btn" onclick="closeModal('dayEditModal')">✕</button>
+      </div>
+      <p id="dayEditSubtitle" style="font-size:0.82rem; color:var(--muted); margin-top:0;"></p>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+        <button class="btn-sm sh-D" onclick="applyDayCode('D')">D - Diurna</button>
+        <button class="btn-sm sh-M" onclick="applyDayCode('M')">M - Mixta</button>
+        <button class="btn-sm sh-N" onclick="applyDayCode('N')">N - Nocturna</button>
+        <button class="btn-sm sh-L" onclick="applyDayCode('L')">L - Libre</button>
+        <button class="btn-sm sh-C" onclick="applyDayCode('C')">C - Compens.</button>
+        <button class="btn-sm sh-V" onclick="applyDayCode('V')">V - Vacación</button>
+        <button class="btn-sm sh-A" onclick="applyDayCode('A')">A - Ausencia</button>
+        <button class="btn-sm sh-A" onclick="applyDayCode('P')">P - Permiso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR (SOLO ADMIN) -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Importar Base de Datos</h2>
+        <button class="close-btn" onclick="closeModal('importModal')">✕</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
+        Selecciona un archivo <strong>.json</strong> (respaldo del sistema) o <strong>.csv</strong> (Excel separado por punto y coma o coma) para cargar o actualizar el escalafón.
+      </p>
+      <div class="form-group">
+        <input type="file" id="importFileInput" accept=".json,.csv,.txt" />
+      </div>
+      <button class="btn-primary-full" onclick="processImport()">📥 Cargar Archivo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: DESCARGAR (SOLO ADMIN) -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Descargar / Exportar Datos</h2>
+        <button class="close-btn" onclick="closeModal('exportModal')">✕</button>
+      </div>
+      <button class="btn-primary-full" style="margin-bottom:8px;" onclick="downloadCSV()">📊 Descargar Excel (CSV) - Diciembre 2026</button>
+      <button class="btn-sm" style="width:100%; padding:11px;" onclick="downloadJSON()">💾 Descargar Archivo JSON (Para compartir a Capataces)</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. BASE DE DATOS INICIAL (33 TRABAJADORES)
+    // ==========================================
+    const INITIAL_WORKERS = [
+      { id: 1, nombre: "Argenis Malavé", cedula: "11.946.913", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 2, nombre: "Eudis Carrasco", cedula: "11.948.188", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 3, nombre: "Alí Nieves", cedula: "12.943.433", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 4, nombre: "Alí Hernández", cedula: "10.209.858", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 5, nombre: "Freddy García", cedula: "17.333.511", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
+      { id: 6, nombre: "Jairo Valero", cedula: "13.976.959", descanso: "martes y miércoles", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
+      { id: 7, nombre: "Héctor Fernández", cedula: "14.181.314", descanso: "jueves y viernes", cargo: "CHOFER", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 8, nombre: "Héctor Pérez", cedula: "15.779.289", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M L D D D D D D D C L N N N N N N C L M M M M M C L L" },
+      { id: 9, nombre: "Adalberto Bracho", cedula: "12.844.762", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 10, nombre: "Daniel Medina", cedula: "10.420.824", descanso: "sábado y domingo", cargo: "CHOFER TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 11, nombre: "Ángel Chirinos", cedula: "13.363.236", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 12, nombre: "José Sáenz", cedula: "14.181.309", descanso: "martes y miércoles", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M L D D D D D D D C L N N N N N N C L M M M M M C L L" },
+      { id: 13, nombre: "Francisco Guilarte", cedula: "11.251.805", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 14, nombre: "Wirlden Caridad", cedula: "13.130.508", descanso: "martes y miércoles", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N N C L M M M M M M C L D D D D D" },
+      { id: 15, nombre: "Rafael Jiménez", cedula: "15.974.146", descanso: "sábado y domingo", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 16, nombre: "Juan Castellano", cedula: "12.412.734", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 17, nombre: "Timaure Valero", cedula: "12.327.924", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 18, nombre: "Narkis Matos", cedula: "13.659.400", descanso: "lunes y martes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 19, nombre: "Andry García", cedula: "16.302.201", descanso: "jueves y viernes", cargo: "OBRERO", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L M M M M M C L D D D D D C L M M M M M C L D D D D D C" },
+      { id: 20, nombre: "Alexander Faría", cedula: "11.947.143", descanso: "sábado y domingo", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 21, nombre: "Jean González", cedula: "15.021.652", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 22, nombre: "Francisco Villalobos", cedula: "11.948.741", descanso: "jueves y viernes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 23, nombre: "Bayurel Noendrys", cedula: "15.674.441", descanso: "jueves y viernes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 24, nombre: "Rafael Gutiérrez", cedula: "11.947.152", descanso: "sábado y domingo", cargo: "CHOFER 30T", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 25, nombre: "Henry Carrasco", cedula: "13.129.095", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 26, nombre: "Wilfredo Lugo", cedula: "12.843.587", descanso: "lunes y martes", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 27, nombre: "Hernán Acosta", cedula: "14.847.367", descanso: "sábado y domingo", cargo: "CHOFER 30 TON", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 28, nombre: "Cirilo Nieves", cedula: "15.320.402", descanso: "N/A", cargo: "PERSONAL", estado: "Permiso Judicial", vacInicio: "", vacFin: "", vacNota: "", seq: "P P P P P P P P P P P P P P P P P P P P P P P P P P P P P P P" },
+      { id: 29, nombre: "Douglas Santos", cedula: "10.312.037", descanso: "miércoles y jueves", cargo: "CHOFER", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" },
+      { id: 30, nombre: "Ezequiel Laguna", cedula: "6.535.214", descanso: "lunes y martes", cargo: "PERSONAL", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "L M M M M M L D D D D D D C L N N N N N C L M M M M M C L D D" },
+      { id: 31, nombre: "Jose Franco", cedula: "10.189.129", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
+      { id: 32, nombre: "Javier Quijada", cedula: "13.361.322", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
+      { id: 33, nombre: "Martin Almao", cedula: "18.260.617", descanso: "sábado y domingo", cargo: "PERSONAL", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "M L D D D D D C L N N N N N N C L M M M M M C L D D D D D L N" }
+    ];
+
+    // Semanas de Diciembre 2026 (Lunes a Domingo)
+    // 01 Dic 2026 es Martes.
+    const WEEKS = [
+      { id: 0, label: "Sem 49: 30 Nov - 06 Dic", days: [null, 1, 2, 3, 4, 5, 6] },
+      { id: 1, label: "Sem 50: 07 Dic - 13 Dic (Actual)", days: [7, 8, 9, 10, 11, 12, 13] },
+      { id: 2, label: "Sem 51: 14 Dic - 20 Dic", days: [14, 15, 16, 17, 18, 19, 20] },
+      { id: 3, label: "Sem 52: 21 Dic - 27 Dic", days: [21, 22, 23, 24, 25, 26, 27] },
+      { id: 4, label: "Sem 53: 28 Dic - 03 Ene", days: [28, 29, 30, 31, null, null, null] }
+    ];
+    const DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+    // Estado de la App
+    let workers = [];
+    let absences = [];
+    let isAdmin = false;
+    let adminPin = localStorage.getItem("escalafon_pin") || "1234";
+    let currentWeekIndex = 1; // Por defecto semana del 7 al 13 Dic 2026
+    let currentFilter = "ALL";
+    let editingDayContext = null;
+
+    function init() {
+      const savedWorkers = localStorage.getItem("escalafon_workers_v1");
+      const savedAbsences = localStorage.getItem("escalafon_absences_v1");
+
+      if (savedWorkers) {
+        workers = JSON.parse(savedWorkers);
+      } else {
+        workers = INITIAL_WORKERS.map(w => ({
+          ...w,
+          days: parseSeq(w.seq)
+        }));
+        saveData();
+      }
+
+      if (savedAbsences) {
+        absences = JSON.parse(savedAbsences);
+      }
+
+      // Detectar semana actual automáticamente si estamos en diciembre 2026
+      const now = new Date();
+      if (now.getFullYear() === 2026 && now.getMonth() === 11) {
+        const d = now.getDate();
+        const foundIdx = WEEKS.findIndex(wk => wk.days.includes(d));
+        if (foundIdx !== -1) currentWeekIndex = foundIdx;
+      }
+
+      const weekSel = document.getElementById("weekSelect");
+      weekSel.innerHTML = WEEKS.map(w => `<option value="${w.id}">${w.label}</option>`).join("");
+      weekSel.value = currentWeekIndex;
+
+      updateRoleUI();
+      render();
+    }
+
+    function parseSeq(seqStr) {
+      const arr = seqStr.trim().split(/\s+/);
+      const res = [];
+      for (let i = 0; i < 31; i++) {
+        res.push((arr[i] || "L").toUpperCase());
+      }
+      return res;
+    }
+
+    function saveData() {
+      localStorage.setItem("escalafon_workers_v1", JSON.stringify(workers));
+      localStorage.setItem("escalafon_absences_v1", JSON.stringify(absences));
+    }
+
+    // ==========================================
+    // 2. ROLES Y PIN (ADMIN VS CAPATAZ)
+    // ==========================================
+    function openPinModal() {
+      document.getElementById("pinInput").value = "";
+      if (isAdmin) {
+        document.getElementById("pinLoginBox").classList.add("hidden");
+        document.getElementById("pinAdminBox").classList.remove("hidden");
+      } else {
+        document.getElementById("pinLoginBox").classList.remove("hidden");
+        document.getElementById("pinAdminBox").classList.add("hidden");
+      }
+      document.getElementById("pinModal").classList.add("open");
+    }
+
+    function verifyPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === adminPin) {
+        isAdmin = true;
+        updateRoleUI();
+        closeModal("pinModal");
+        render();
+      } else {
+        alert("PIN incorrecto. Solo el teléfono Administrador puede editar.");
+      }
+    }
+
+    function updateAdminPin() {
+      const np = document.getElementById("newPinInput").value.trim();
+      if (np.length < 4) return alert("El PIN debe tener al menos 4 dígitos.");
+      adminPin = np;
+      localStorage.setItem("escalafon_pin", adminPin);
+      alert("PIN de Administrador actualizado.");
+      closeModal("pinModal");
+    }
+
+    function lockToCapataz() {
+      isAdmin = false;
+      updateRoleUI();
+      closeModal("pinModal");
+      render();
+    }
+
+    function updateRoleUI() {
+      const btn = document.getElementById("roleToggleBtn");
+      const adminBar = document.getElementById("adminBar");
+      const btnAddVacTop = document.getElementById("btnAddVacTop");
+      const btnResetDB = document.getElementById("btnResetDB");
+
+      if (isAdmin) {
+        btn.className = "role-btn role-admin";
+        btn.innerHTML = "🔑 Modo Admin (Editable)";
+        adminBar.classList.remove("hidden");
+        btnAddVacTop.classList.remove("hidden");
+        btnResetDB.classList.remove("hidden");
+      } else {
+        btn.className = "role-btn role-capataz";
+        btn.innerHTML = "🔒 Modo Capataz";
+        adminBar.classList.add("hidden");
+        btnAddVacTop.classList.add("hidden");
+        btnResetDB.classList.add("hidden");
+      }
+    }
+
+    // ==========================================
+    // 3. RENDERIZADO PRINCIPAL
+    // ==========================================
+    function changeWeek(delta) {
+      const next = currentWeekIndex + delta;
+      if (next >= 0 && next < WEEKS.length) {
+        currentWeekIndex = next;
+        document.getElementById("weekSelect").value = currentWeekIndex;
+        render();
+      }
+    }
+
+    function selectWeek(val) {
+      currentWeekIndex = parseInt(val, 10);
+      render();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll(".pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.filter === f);
+      });
+      render();
+    }
+
+    function isDayInVacation(w, dayNum) {
+      if (!w.vacInicio || !w.vacFin || !dayNum) return false;
+      const dateStr = `2026-12-${String(dayNum).padStart(2, "0")}`;
+      return dateStr >= w.vacInicio && dateStr <= w.vacFin;
+    }
+
+    function getAbsenceForDay(workerId, dayNum) {
+      if (!dayNum) return null;
+      const dateStr = `2026-12-${String(dayNum).padStart(2, "0")}`;
+      return absences.find(a => a.workerId === workerId && dateStr >= a.from && dateStr <= a.to);
+    }
+
+    function render() {
+      const week = WEEKS[currentWeekIndex];
+      document.getElementById("headerWeekLabel").textContent = `${week.label} • 2026`;
+
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const todayDate = new Date();
+      const todayDayNum = (todayDate.getFullYear() === 2026 && todayDate.getMonth() === 11) ? todayDate.getDate() : 11;
+
+      const filtered = workers.filter(w => {
+        const matchText = !query ||
+          w.nombre.toLowerCase().includes(query) ||
+          w.cedula.toLowerCase().includes(query) ||
+          w.cargo.toLowerCase().includes(query);
+        if (!matchText) return false;
+
+        if (currentFilter === "ALL") return true;
+
+        const weekCodes = week.days.map(d => {
+          if (!d) return "";
+          if (isDayInVacation(w, d)) return "V";
+          if (getAbsenceForDay(w.id, d)) return "A";
+          return w.days[d - 1];
+        });
+
+        if (currentFilter === "D") return weekCodes.includes("D");
+        if (currentFilter === "M") return weekCodes.includes("M");
+        if (currentFilter === "N") return weekCodes.includes("N");
+        if (currentFilter === "L") return weekCodes.includes("L") || weekCodes.includes("C");
+        if (currentFilter === "INC") {
+          return Boolean(w.estado) || Boolean(w.vacInicio) || weekCodes.includes("V") || weekCodes.includes("A") || weekCodes.includes("P");
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("workerList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No se encontraron trabajadores con ese filtro.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(w => {
+          const hasVac = w.vacInicio && w.vacFin;
+          const weekAbs = week.days.map(d => getAbsenceForDay(w.id, d)).find(Boolean);
+
+          let banners = "";
+          if (w.estado) {
+            banners += `<div class="status-banner banner-jud"><span>⚖️ ${w.estado}</span></div>`;
+          }
+          if (hasVac) {
+            banners += `<div class="status-banner banner-vac"><span>🏖️ Vacaciones: ${formatShortDate(w.vacInicio)} al ${formatShortDate(w.vacFin)}</span></div>`;
+          }
+          if (weekAbs) {
+            banners += `<div class="status-banner banner-aus"><span>⚠️ ${weekAbs.type} (${formatShortDate(weekAbs.from)})</span></div>`;
+          }
+
+          const daysHtml = week.days.map((dayNum, idx) => {
+            if (!dayNum) {
+              return `<div class="day-cell sh-EMPTY"><span class="day-lbl">${DAY_NAMES[idx]}</span><span class="day-num">--</span><span class="day-code">-</span></div>`;
+            }
+            let code = w.days[dayNum - 1] || "L";
+            if (isDayInVacation(w, dayNum)) code = "V";
+            const absObj = getAbsenceForDay(w.id, dayNum);
+            if (absObj) code = absObj.type.startsWith("Permiso") ? "P" : "A";
+
+            const colorClass = ["D","M","N","L","C","V","A"].includes(code) ? `sh-${code}` : (code === "P" ? "sh-A" : "sh-C");
+            const isToday = dayNum === todayDayNum ? "today" : "";
+            const editAttr = isAdmin ? `onclick="openDayEdit(${w.id}, ${dayNum})"` : "";
+            const editClass = isAdmin ? "editable" : "";
+
+            return `
+              <div class="day-cell ${colorClass} ${isToday} ${editClass}" ${editAttr}>
+                <span class="day-lbl">${DAY_NAMES[idx]}</span>
+                <span class="day-num">${String(dayNum).padStart(2, "0")}</span>
+                <span class="day-code">${code}</span>
+              </div>
+            `;
+          }).join("");
+
+          const adminButtons = isAdmin ? `
+            <button class="btn-sm" onclick="openWorkerModal(${w.id})">✏️ Editar</button>
+            <button class="btn-sm info" onclick="openVacationModal(${w.id})">🏖️ Vacaciones</button>
+          ` : "";
+
+          return `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h3 class="worker-name">${w.nombre}</h3>
+                  <div class="worker-meta">CI: ${w.cedula} • Descanso: ${w.descanso}</div>
+                </div>
+                <span class="badge-cargo">${w.cargo}</span>
+              </div>
+              ${banners}
+              <div class="week-grid">${daysHtml}</div>
+              <div class="card-actions">
+                ${adminButtons}
+                <button class="btn-sm warn" onclick="openAbsenceModal(${w.id})">⚠️ Reportar Ausencia / Permiso</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderAbsences();
+      renderVacations();
+    }
+
+    function renderAbsences() {
+      const container = document.getElementById("absenceList");
+      if (absences.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No hay ausencias o permisos reportados aún.</div>`;
+        return;
+      }
+      container.innerHTML = absences.map((a, idx) => {
+        const w = workers.find(x => x.id === a.workerId);
+        const name = w ? w.nombre : "Trabajador";
+        const delBtn = isAdmin ? `<button class="btn-sm danger" style="flex:0 0 auto;" onclick="deleteAbsence(${idx})">🗑️</button>` : "";
+        return `
+          <div class="log-item">
+            <div>
+              <div style="font-weight:700; font-size:0.88rem;">${name}</div>
+              <div style="font-size:0.76rem; color:#b45309; font-weight:700;">${a.type} (${a.from} al ${a.to})</div>
+              <div style="font-size:0.74rem; color:var(--muted);">Reportó: ${a.reporter || "Capataz"} • ${a.note || "Sin observación"}</div>
+            </div>
+            ${delBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVacations() {
+      const container = document.getElementById("vacationList");
+      const vacWorkers = workers.filter(w => w.vacInicio && w.vacFin);
+      if (vacWorkers.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No hay períodos de vacaciones asignados todavía.</div>`;
+        return;
+      }
+      container.innerHTML = vacWorkers.map(w => {
+        const clearBtn = isAdmin ? `<button class="btn-sm danger" style="flex:0 0 auto;" onclick="clearVacation(${w.id})">✕ Quitar</button>` : "";
+        return `
+          <div class="log-item">
+            <div>
+              <div style="font-weight:700; font-size:0.88rem;">${w.nombre} <span style="font-weight:400; color:var(--muted);">(${w.cargo})</span></div>
+              <div style="font-size:0.76rem; color:#0369a1; font-weight:700;">🏖️ Del ${w.vacInicio} al ${w.vacFin}</div>
+              <div style="font-size:0.74rem; color:var(--muted);">${w.vacNota || "Vacaciones programadas"}</div>
+            </div>
+            ${clearBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // 4. GESTIÓN DE AUSENCIAS (CAPATACES Y ADMIN)
+    // ==========================================
+    function openAbsenceModal(workerId) {
+      const sel = document.getElementById("absWorkerSelect");
+      sel.innerHTML = workers.map(w => `<option value="${w.id}">${w.nombre} (${w.cargo})</option>`).join("");
+      if (workerId) sel.value = workerId;
+      document.getElementById("absNote").value = "";
+      document.getElementById("absenceModal").classList.add("open");
+    }
+
+    function saveAbsence(sendWhatsApp) {
+      const workerId = parseInt(document.getElementById("absWorkerSelect").value, 10);
+      const type = document.getElementById("absType").value;
+      const from = document.getElementById("absFrom").value;
+      const to = document.getElementById("absTo").value;
+      const reporter = document.getElementById("absReporter").value.trim() || "Capataz en campo";
+      const note = document.getElementById("absNote").value.trim();
+
+      if (!from || !to) return alert("Selecciona las fechas de la novedad.");
+
+      absences.unshift({ workerId, type, from, to, reporter, note });
+      saveData();
+      closeModal("absenceModal");
+      render();
+
+      if (sendWhatsApp) {
+        const w = workers.find(x => x.id === workerId);
+        const msg = `*REPORTE DE NOVEDAD - ESCALAFÓN*%0A` +
+                    `👤 *Trabajador:* ${w.nombre} (CI: ${w.cedula})%0A` +
+                    `🛠️ *Cargo:* ${w.cargo}%0A` +
+                    `⚠️ *Novedad:* ${type}%0A` +
+                    `📅 *Fecha:* ${from} al ${to}%0A` +
+                    `📝 *Detalle:* ${note || "N/A"}%0A` +
+                    `👷 *Reportado por:* ${reporter}`;
+        window.open(`https://wa.me/?text=${msg}`, "_blank");
+      }
+    }
+
+    function deleteAbsence(idx) {
+      if (!isAdmin) return;
+      absences.splice(idx, 1);
+      saveData();
+      render();
+    }
+
+    // ==========================================
+    // 5. GESTIÓN DE VACACIONES (SOLO ADMIN)
+    // ==========================================
+    function openVacationModal(workerId) {
+      if (!isAdmin) return;
+      const sel = document.getElementById("vacWorkerSelect");
+      sel.innerHTML = workers.map(w => `<option value="${w.id}">${w.nombre}</option>`).join("");
+      if (workerId) sel.value = workerId;
+      document.getElementById("vacationModal").classList.add("open");
+    }
+
+    function saveVacation() {
+      if (!isAdmin) return;
+      const workerId = parseInt(document.getElementById("vacWorkerSelect").value, 10);
+      const vacInicio = document.getElementById("vacStart").value;
+      const vacFin = document.getElementById("vacEnd").value;
+      const vacNota = document.getElementById("vacNote").value.trim();
+
+      const w = workers.find(x => x.id === workerId);
+      if (w) {
+        w.vacInicio = vacInicio;
+        w.vacFin = vacFin;
+        w.vacNota = vacNota;
+        saveData();
+      }
+      closeModal("vacationModal");
+      render();
+    }
+
+    function clearVacation(workerId) {
+      if (!isAdmin) return;
+      const w = workers.find(x => x.id === workerId);
+      if (w) {
+        w.vacInicio = "";
+        w.vacFin = "";
+        w.vacNota = "";
+        saveData();
+        render();
+      }
+    }
+
+    // ==========================================
+    // 6. EDICIÓN DE TRABAJADOR Y DÍA (SOLO ADMIN)
+    // ==========================================
+    function openWorkerModal(workerId) {
+      if (!isAdmin) return;
+      const delBtn = document.getElementById("btnDeleteWorker");
+      if (workerId) {
+        const w = workers.find(x => x.id === workerId);
+        document.getElementById("workerModalTitle").textContent = "Editar Trabajador";
+        document.getElementById("editWorkerId").value = w.id;
+        document.getElementById("wNombre").value = w.nombre;
+        document.getElementById("wCedula").value = w.cedula;
+        document.getElementById("wCargo").value = w.cargo;
+        document.getElementById("wDescanso").value = w.descanso;
+        document.getElementById("wEstado").value = w.estado || "";
+        document.getElementById("wGuardias").value = w.days.join(" ");
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("workerModalTitle").textContent = "Agregar Trabajador";
+        document.getElementById("editWorkerId").value = "";
+        document.getElementById("wNombre").value = "";
+        document.getElementById("wCedula").value = "";
+        document.getElementById("wCargo").value = "CHOFER 30 TON";
+        document.getElementById("wDescanso").value = "sábado y domingo";
+        document.getElementById("wEstado").value = "";
+        document.getElementById("wGuardias").value = "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C";
+        delBtn.classList.add("hidden");
+      }
+      document.getElementById("workerModal").classList.add("open");
+    }
+
+    function saveWorker() {
+      if (!isAdmin) return;
+      const idVal = document.getElementById("editWorkerId").value;
+      const nombre = document.getElementById("wNombre").value.trim();
+      const cedula = document.getElementById("wCedula").value.trim();
+      const cargo = document.getElementById("wCargo").value.trim().toUpperCase();
+      const descanso = document.getElementById("wDescanso").value.trim();
+      const estado = document.getElementById("wEstado").value;
+      const seq = document.getElementById("wGuardias").value.trim();
+
+      if (!nombre) return alert("El nombre es obligatorio.");
+
+      if (idVal) {
+        const w = workers.find(x => x.id === parseInt(idVal, 10));
+        w.nombre = nombre;
+        w.cedula = cedula;
+        w.cargo = cargo;
+        w.descanso = descanso;
+        w.estado = estado;
+        w.days = parseSeq(seq);
+      } else {
+        const newId = workers.length ? Math.max(...workers.map(x => x.id)) + 1 : 1;
+        workers.push({
+          id: newId,
+          nombre, cedula, cargo, descanso, estado,
+          vacInicio: "", vacFin: "", vacNota: "",
+          days: parseSeq(seq)
+        });
+      }
+      saveData();
+      closeModal("workerModal");
+      render();
+    }
+
+    function deleteWorker() {
+      if (!isAdmin) return;
+      const idVal = parseInt(document.getElementById("editWorkerId").value, 10);
+      if (confirm("¿Seguro que deseas eliminar este trabajador del escalafón?")) {
+        workers = workers.filter(x => x.id !== idVal);
+        saveData();
+        closeModal("workerModal");
+        render();
+      }
+    }
+
+    function openDayEdit(workerId, dayNum) {
+      if (!isAdmin) return;
+      const w = workers.find(x => x.id === workerId);
+      editingDayContext = { workerId, dayNum };
+      document.getElementById("dayEditSubtitle").textContent = `${w.nombre} • ${dayNum} de Diciembre 2026`;
+      document.getElementById("dayEditModal").classList.add("open");
+    }
+
+    function applyDayCode(code) {
+      if (!isAdmin || !editingDayContext) return;
+      const w = workers.find(x => x.id === editingDayContext.workerId);
+      if (w) {
+        w.days[editingDayContext.dayNum - 1] = code;
+        saveData();
+      }
+      closeModal("dayEditModal");
+      render();
+    }
+
+    // ==========================================
+    // 7. IMPORTAR Y DESCARGAR
+    // ==========================================
+    function openImportModal() { if (isAdmin) document.getElementById("importModal").classList.add("open"); }
+    function openExportModal() { if (isAdmin) document.getElementById("exportModal").classList.add("open"); }
+
+    function downloadCSV() {
+      let headers = ["Nombre", "Cedula", "Cargo", "Descanso", "Estado", "VacInicio", "VacFin"];
+      for (let d = 1; d <= 31; d++) headers.push(`Dic_${d}`);
+      const rows = [headers.join(";")];
+
+      workers.forEach(w => {
+        const row = [
+          w.nombre, w.cedula, w.cargo, w.descanso, w.estado || "", w.vacInicio || "", w.vacFin || "",
+          ...w.days
+        ];
+        rows.push(row.join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "Escalafon_Guardia_Dic2026.csv");
+    }
+
+    function downloadJSON() {
+      const payload = JSON.stringify({ workers, absences }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      triggerDownload(blob, "Respaldo_Escalafon_Dic2026.json");
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function processImport() {
+      const file = document.getElementById("importFileInput").files[0];
+      if (!file) return alert("Selecciona un archivo primero.");
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        try {
+          if (file.name.endsWith(".json")) {
+            const parsed = JSON.parse(content);
+            if (parsed.workers) workers = parsed.workers;
+            if (parsed.absences) absences = parsed.absences;
+          } else {
+            const lines = content.split(/\r?\n/).filter(l => l.trim());
+            const sep = lines[0].includes(";") ? ";" : ",";
+            const imported = [];
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(sep);
+              if (cols.length < 4) continue;
+              const days = cols.slice(7, 38).map(c => (c || "L").trim().toUpperCase());
+              while (days.length < 31) days.push("L");
+              imported.push({
+                id: i,
+                nombre: cols[0].trim(),
+                cedula: cols[1].trim(),
+                cargo: cols[2].trim(),
+                descanso: cols[3].trim(),
+                estado: (cols[4] || "").trim(),
+                vacInicio: (cols[5] || "").trim(),
+                vacFin: (cols[6] || "").trim(),
+                vacNota: "",
+                days
+              });
+            }
+            if (imported.length > 0) workers = imported;
+          }
+          saveData();
+          closeModal("importModal");
+          render();
+          alert("Base de datos importada correctamente.");
+        } catch (err) {
+          alert("Error al leer el archivo. Verifica el formato.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDatabase() {
+      if (!isAdmin) return;
+      if (confirm("¿Restaurar los 33 trabajadores y guardias originales de diciembre?")) {
+        workers = INITIAL_WORKERS.map(w => ({ ...w, days: parseSeq(w.seq) }));
+        absences = [];
+        saveData();
+        render();
+      }
+    }
+
+    // ==========================================
+    // 8. NAVEGACIÓN Y UTILIDADES
+    // ==========================================
+    function switchTab(tab) {
+      ["escalafon", "ausencias", "vacaciones", "ajustes"].forEach(t => {
+        document.getElementById(`view${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      return `${parts[2]}/${parts[1]}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
