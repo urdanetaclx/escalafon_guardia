@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Escalafón de Guardia y Vacaciones - Dic 2026</title>
+  <title>Escalafón de Guardia, Ausencias y Vacaciones - Dic 2026</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -357,10 +357,28 @@
       align-items: center;
       gap: 8px;
     }
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      z-index: 80;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      display: none;
+    }
+    .toast.show { display: block; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+
+  <div id="toastMsg" class="toast"></div>
 
   <header class="topbar">
     <div class="topbar-row">
@@ -387,9 +405,12 @@
   <main class="container">
     <div id="adminBar" class="admin-bar hidden">
       <button class="btn-action btn-add" onclick="openWorkerModal()">➕ Agregar</button>
-      <button class="btn-action btn-imp" onclick="openImportModal()">📥 Importar</button>
+      <button class="btn-action btn-imp" onclick="triggerAutoImportPicker()">📥 Importar</button>
       <button class="btn-action btn-exp" onclick="openExportModal()">📤 Descargar</button>
     </div>
+
+    <!-- Input oculto para extracción automática al elegir archivo -->
+    <input type="file" id="autoImportFileInput" accept=".json,.csv,.txt" class="hidden" onchange="handleAutoImport(this)" />
 
     <section id="viewEscalafon">
       <div class="controls">
@@ -440,9 +461,10 @@
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 8px; font-size:0.95rem;">Respaldo y Exportación</h3>
-        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadCSV()">📊 Descargar Excel (CSV)</button>
-        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadJSON()">💾 Descargar Respaldo (JSON)</button>
+        <h3 style="margin:0 0 8px; font-size:0.95rem;">Respaldo, Ausencias y Extracción Automática</h3>
+        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadCSV()">📊 Descargar Excel (CSV con Ausencias y Permisos)</button>
+        <button class="btn-sm" style="width:100%; margin-bottom:6px;" onclick="downloadJSON()">💾 Descargar Respaldo Completo (JSON)</button>
+        <button class="btn-sm info" style="width:100%; margin-bottom:6px;" onclick="triggerAutoImportPicker()">📥 Seleccionar Archivo para Extraer al Teléfono</button>
         <button id="btnResetDB" class="btn-sm danger hidden" style="width:100%;" onclick="resetDatabase()">⚠️ Restaurar Datos Cargados</button>
       </div>
     </section>
@@ -642,34 +664,22 @@
     </div>
   </div>
 
-  <!-- MODAL IMPORTAR / DESCARGAR -->
-  <div class="modal-backdrop" id="importModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2>Importar Base de Datos</h2>
-        <button class="close-btn" onclick="closeModal('importModal')">✕</button>
-      </div>
-      <div class="form-group">
-        <label>Archivo .json o .csv</label>
-        <input type="file" id="importFileInput" accept=".json,.csv,.txt" />
-      </div>
-      <button class="btn-primary-full" onclick="processImport()">📥 Cargar Archivo</button>
-    </div>
-  </div>
-
+  <!-- MODAL DESCARGAR -->
   <div class="modal-backdrop" id="exportModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>Descargar Datos</h2>
+        <h2>Descargar Datos Completos</h2>
         <button class="close-btn" onclick="closeModal('exportModal')">✕</button>
       </div>
-      <button class="btn-primary-full" style="margin-bottom:8px;" onclick="downloadCSV()">📊 Descargar Excel (CSV)</button>
-      <button class="btn-sm" style="width:100%; padding:11px;" onclick="downloadJSON()">💾 Descargar Respaldo (JSON)</button>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">
+        Incluye el escalafón de los 33 trabajadores, vacaciones y todas las ausencias/permisos registrados.
+      </p>
+      <button class="btn-primary-full" style="margin-bottom:8px;" onclick="downloadJSON()">💾 Descargar Respaldo Completo (JSON)</button>
+      <button class="btn-sm" style="width:100%; padding:11px;" onclick="downloadCSV()">📊 Descargar Excel (CSV con Sección de Ausencias)</button>
     </div>
   </div>
 
   <script>
-    // Datos iniciales combinando escalafón corregido y fechas de vacaciones visibles en la planilla
     const INITIAL_WORKERS = [
       { id: 1, nombre: "Argenis Malavé", cedula: "11.946.913", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "D D C L N N N N N C L M M M M M M C L D D D D D L N N N N N C" },
       { id: 2, nombre: "Eudis Carrasco", cedula: "11.948.188", descanso: "lunes y martes", cargo: "CAPATAZ", estado: "", vacInicio: "", vacFin: "", vacNota: "", seq: "N N N N C L M M M M M C L D D D D D D L N N N N N C L M M M M" },
@@ -718,14 +728,22 @@
     let workers = [];
     let absences = [];
     let isAdmin = false;
-    let adminPin = localStorage.getItem("escalafon_pin_v2") || "1234";
+    let adminPin = localStorage.getItem("escalafon_pin_v3") || "1234";
     let currentWeekIndex = 1;
     let currentFilter = "ALL";
     let editingDayContext = null;
 
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
     function init() {
-      const savedWorkers = localStorage.getItem("escalafon_workers_v2");
-      const savedAbsences = localStorage.getItem("escalafon_absences_v2");
+      const savedWorkers = localStorage.getItem("escalafon_workers_v3");
+      const savedAbsences = localStorage.getItem("escalafon_absences_v3");
 
       workers = savedWorkers ? JSON.parse(savedWorkers) : INITIAL_WORKERS.map(w => ({ ...w, days: parseSeq(w.seq) }));
       absences = savedAbsences ? JSON.parse(savedAbsences) : [];
@@ -753,8 +771,8 @@
     }
 
     function saveData() {
-      localStorage.setItem("escalafon_workers_v2", JSON.stringify(workers));
-      localStorage.setItem("escalafon_absences_v2", JSON.stringify(absences));
+      localStorage.setItem("escalafon_workers_v3", JSON.stringify(workers));
+      localStorage.setItem("escalafon_absences_v3", JSON.stringify(absences));
     }
 
     function openPinModal() {
@@ -770,6 +788,7 @@
         updateRoleUI();
         closeModal("pinModal");
         render();
+        showToast("Modo Administrador activado");
       } else {
         alert("PIN incorrecto.");
       }
@@ -779,9 +798,9 @@
       const np = document.getElementById("newPinInput").value.trim();
       if (np.length < 4) return alert("El PIN debe tener al menos 4 dígitos.");
       adminPin = np;
-      localStorage.setItem("escalafon_pin_v2", adminPin);
-      alert("PIN actualizado.");
+      localStorage.setItem("escalafon_pin_v3", adminPin);
       closeModal("pinModal");
+      showToast("PIN actualizado");
     }
 
     function lockToCapataz() {
@@ -789,6 +808,7 @@
       updateRoleUI();
       closeModal("pinModal");
       render();
+      showToast("Modo Capataz activado");
     }
 
     function updateRoleUI() {
@@ -943,7 +963,7 @@
         return `
           <div class="log-item">
             <div>
-              <div style="font-weight:700; font-size:0.88rem;">${w ? w.nombre : "Trabajador"}</div>
+              <div style="font-weight:700; font-size:0.88rem;">${a.workerName || (w ? w.nombre : "Trabajador")}</div>
               <div style="font-size:0.75rem; color:#b45309; font-weight:700;">${a.type} (${a.from} al ${a.to})</div>
               <div style="font-size:0.73rem; color:var(--muted);">Por: ${a.reporter} • ${a.note || "Sin detalle"}</div>
             </div>
@@ -988,6 +1008,7 @@
 
     function saveAbsence(sendWA) {
       const workerId = parseInt(document.getElementById("absWorkerSelect").value, 10);
+      const w = workers.find(x => x.id === workerId);
       const type = document.getElementById("absType").value;
       const from = document.getElementById("absFrom").value;
       const to = document.getElementById("absTo").value;
@@ -995,13 +1016,20 @@
       const note = document.getElementById("absNote").value.trim();
 
       if (!from || !to) return alert("Selecciona las fechas.");
-      absences.unshift({ workerId, type, from, to, reporter, note });
+      absences.unshift({
+        workerId,
+        workerName: w ? w.nombre : "",
+        cedula: w ? w.cedula : "",
+        cargo: w ? w.cargo : "",
+        type, from, to, reporter, note,
+        createdAt: new Date().toISOString()
+      });
       saveData();
       closeModal("absenceModal");
       render();
+      showToast("Ausencia/permiso guardado");
 
-      if (sendWA) {
-        const w = workers.find(x => x.id === workerId);
+      if (sendWA && w) {
         const text = `*REPORTE AUSENCIA / PERMISO*%0A👤 *Trabajador:* ${w.nombre} (CI: ${w.cedula})%0A🛠️ *Cargo:* ${w.cargo}%0A⚠️ *Tipo:* ${type}%0A📅 *Fecha:* ${from} al ${to}%0A📝 *Detalle:* ${note || "N/A"}%0A👷 *Reportó:* ${reporter}`;
         window.open(`https://wa.me/?text=${text}`, "_blank");
       }
@@ -1012,6 +1040,7 @@
       absences.splice(idx, 1);
       saveData();
       render();
+      showToast("Registro eliminado");
     }
 
     function openVacationModal(workerId) {
@@ -1038,12 +1067,13 @@
       }
       closeModal("vacationModal");
       render();
+      showToast("Vacaciones actualizadas");
     }
 
     function clearVacation(workerId) {
       if (!isAdmin) return;
       const w = workers.find(x => x.id === workerId);
-      if (w) { w.vacInicio = ""; w.vacFin = ""; w.vacNota = ""; saveData(); render(); }
+      if (w) { w.vacInicio = ""; w.vacFin = ""; w.vacNota = ""; saveData(); render(); showToast("Vacaciones removidas"); }
     }
 
     function openWorkerModal(workerId) {
@@ -1105,6 +1135,7 @@
       saveData();
       closeModal("workerModal");
       render();
+      showToast("Cambios guardados");
     }
 
     function deleteWorker() {
@@ -1115,6 +1146,7 @@
         saveData();
         closeModal("workerModal");
         render();
+        showToast("Trabajador eliminado");
       }
     }
 
@@ -1132,23 +1164,58 @@
       if (w) { w.days[editingDayContext.dayNum - 1] = code; saveData(); }
       closeModal("dayEditModal");
       render();
+      showToast(`Día actualizado a ${code}`);
     }
 
-    function openImportModal() { if (isAdmin) document.getElementById("importModal").classList.add("open"); }
-    function openExportModal() { if (isAdmin) document.getElementById("exportModal").classList.add("open"); }
+    function openExportModal() {
+      if (!isAdmin) return;
+      document.getElementById("exportModal").classList.add("open");
+    }
 
     function downloadCSV() {
-      let headers = ["Nombre", "Cedula", "Cargo", "Descanso", "Estado", "VacInicio", "VacFin"];
+      let headers = ["Nombre", "Cedula", "Cargo", "Descanso", "Estado", "VacInicio", "VacFin", "VacNota"];
       for (let d = 1; d <= 31; d++) headers.push(`Dic_${d}`);
       const rows = [headers.join(";")];
-      workers.forEach(w => rows.push([w.nombre, w.cedula, w.cargo, w.descanso, w.estado || "", w.vacInicio || "", w.vacFin || "", ...w.days].join(";")));
+      workers.forEach(w => {
+        rows.push([
+          w.nombre, w.cedula, w.cargo, w.descanso, w.estado || "", w.vacInicio || "", w.vacFin || "", w.vacNota || "",
+          ...w.days
+        ].join(";"));
+      });
+
+      // Sección anexada de Ausencias y Permisos para extracción automática
+      rows.push("");
+      rows.push(["AUSENCIAS_Y_PERMISOS", "WorkerId", "Trabajador", "Cedula", "Cargo", "Tipo", "Desde", "Hasta", "ReportadoPor", "Observacion"].join(";"));
+      absences.forEach(a => {
+        const w = workers.find(x => x.id === a.workerId);
+        rows.push([
+          "AUSENCIA",
+          a.workerId || "",
+          a.workerName || (w ? w.nombre : ""),
+          a.cedula || (w ? w.cedula : ""),
+          a.cargo || (w ? w.cargo : ""),
+          a.type || "",
+          a.from || "",
+          a.to || "",
+          a.reporter || "",
+          a.note || ""
+        ].join(";"));
+      });
+
       const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      triggerDownload(blob, "Escalafon_Vacaciones_Dic2026.csv");
+      triggerDownload(blob, "Escalafon_Ausencias_Vacaciones_Dic2026.csv");
+      showToast("CSV con ausencias descargado");
     }
 
     function downloadJSON() {
-      const blob = new Blob([JSON.stringify({ workers, absences }, null, 2)], { type: "application/json" });
-      triggerDownload(blob, "Respaldo_Escalafon_Dic2026.json");
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        workers,
+        absences
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      triggerDownload(blob, "Escalafon_Ausencias_Vacaciones_Dic2026.json");
+      showToast("JSON completo descargado");
     }
 
     function triggerDownload(blob, filename) {
@@ -1159,39 +1226,87 @@
       URL.revokeObjectURL(url);
     }
 
-    function processImport() {
-      const file = document.getElementById("importFileInput").files[0];
-      if (!file) return alert("Selecciona un archivo.");
+    // Dispara directamente el selector de archivos del teléfono
+    function triggerAutoImportPicker() {
+      if (!isAdmin) return;
+      const input = document.getElementById("autoImportFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    // Extrae e importa automáticamente al seleccionar el archivo
+    function handleAutoImport(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          if (file.name.endsWith(".json")) {
-            const parsed = JSON.parse(e.target.result);
-            if (parsed.workers) workers = parsed.workers;
-            if (parsed.absences) absences = parsed.absences;
+          const content = e.target.result;
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const parsed = JSON.parse(content);
+            if (Array.isArray(parsed.workers) && parsed.workers.length) {
+              workers = parsed.workers.map((w, idx) => ({
+                ...w,
+                id: w.id || idx + 1,
+                days: Array.isArray(w.days) ? w.days : parseSeq(w.seq || "")
+              }));
+            }
+            if (Array.isArray(parsed.absences)) {
+              absences = parsed.absences;
+            }
           } else {
-            const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+            const lines = content.split(/\r?\n/).filter(l => l.trim());
             const sep = lines[0].includes(";") ? ";" : ",";
-            const imported = [];
+            const importedWorkers = [];
+            const importedAbsences = [];
+            let inAbsSection = false;
+
             for (let i = 1; i < lines.length; i++) {
               const cols = lines[i].split(sep);
-              if (cols.length < 4) continue;
-              const days = cols.slice(7, 38).map(c => (c || "L").trim().toUpperCase());
-              while (days.length < 31) days.push("L");
-              imported.push({
-                id: i, nombre: cols[0].trim(), cedula: cols[1].trim(), cargo: cols[2].trim(),
-                descanso: cols[3].trim(), estado: (cols[4] || "").trim(),
-                vacInicio: (cols[5] || "").trim(), vacFin: (cols[6] || "").trim(), vacNota: "", days
-              });
+              if (cols[0] && cols[0].trim() === "AUSENCIAS_Y_PERMISOS") {
+                inAbsSection = true;
+                continue;
+              }
+              if (inAbsSection && cols[0] && cols[0].trim() === "AUSENCIA") {
+                importedAbsences.push({
+                  workerId: parseInt(cols[1], 10) || null,
+                  workerName: (cols[2] || "").trim(),
+                  cedula: (cols[3] || "").trim(),
+                  cargo: (cols[4] || "").trim(),
+                  type: (cols[5] || "Ausencia Justificada").trim(),
+                  from: (cols[6] || "").trim(),
+                  to: (cols[7] || "").trim(),
+                  reporter: (cols[8] || "Capataz").trim(),
+                  note: (cols[9] || "").trim()
+                });
+                continue;
+              }
+              if (!inAbsSection && cols.length >= 4) {
+                const days = cols.slice(8, 39).map(c => (c || "L").trim().toUpperCase());
+                while (days.length < 31) days.push("L");
+                importedWorkers.push({
+                  id: i,
+                  nombre: cols[0].trim(),
+                  cedula: cols[1].trim(),
+                  cargo: cols[2].trim(),
+                  descanso: cols[3].trim(),
+                  estado: (cols[4] || "").trim(),
+                  vacInicio: (cols[5] || "").trim(),
+                  vacFin: (cols[6] || "").trim(),
+                  vacNota: (cols[7] || "").trim(),
+                  days
+                });
+              }
             }
-            if (imported.length) workers = imported;
+            if (importedWorkers.length) workers = importedWorkers;
+            if (importedAbsences.length) absences = importedAbsences;
           }
+
           saveData();
-          closeModal("importModal");
           render();
-          alert("Datos importados correctamente.");
-        } catch {
-          alert("No se pudo procesar el archivo.");
+          showToast(`Extraído y cargado (${absences.length} ausencias/permisos)`);
+        } catch (err) {
+          alert("No se pudo extraer el archivo. Verifica que sea un JSON o CSV válido.");
         }
       };
       reader.readAsText(file);
@@ -1204,6 +1319,7 @@
         absences = [];
         saveData();
         render();
+        showToast("Base restaurada");
       }
     }
 
